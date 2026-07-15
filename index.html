@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>FIN DEL DÍA</title>
+<title>Cuenta atrás</title>
 
 <style>
 :root{
@@ -17,68 +17,48 @@
     box-sizing:border-box;
 }
 
+html,body{
+    width:100%;
+    height:100%;
+}
+
 body{
     display:flex;
     justify-content:center;
     align-items:center;
-    min-height:100vh;
     background:transparent;
+    overflow:hidden;
     font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-}
-
-.widget{
-    width:340px;
-    height:360px;
-
-    background:rgba(28,28,30,.82);
-
-    border-radius:30px;
-
-    border:1px solid rgba(255,255,255,.08);
-
-    backdrop-filter:blur(22px);
-    -webkit-backdrop-filter:blur(22px);
-
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-}
-
-.title{
-    color:white;
-    font-size:15px;
-    font-weight:700;
-    letter-spacing:4px;
-    margin-bottom:28px;
-    user-select:none;
 }
 
 .ring{
     position:relative;
-    width:230px;
-    height:230px;
+    width:140px;
+    height:140px;
 }
 
 svg{
-    width:230px;
-    height:230px;
+    width:140px;
+    height:140px;
     transform:rotate(-90deg);
 }
 
 .track{
     fill:none;
-    stroke:rgba(255,255,255,.10);
-    stroke-width:12;
+    stroke:rgba(255,255,255,.12);
+    stroke-width:8;
 }
 
 .progress{
     fill:none;
-    stroke:white;
-    stroke-width:12;
+    stroke:#ffffff;
+    stroke-width:8;
     stroke-linecap:round;
 
-    filter:drop-shadow(0 0 6px rgba(255,255,255,.35));
+    stroke-dasharray:0;
+    stroke-dashoffset:0;
+
+    filter:drop-shadow(0 0 4px rgba(255,255,255,.30));
 
     transition:stroke-dashoffset .8s linear;
 }
@@ -93,11 +73,11 @@ svg{
 
     color:white;
 
-    font-size:38px;
-    font-weight:800;
+    font-size:22px;
+    font-weight:700;
 
+    letter-spacing:.5px;
     font-variant-numeric:tabular-nums;
-    letter-spacing:1px;
 
     user-select:none;
 }
@@ -106,36 +86,28 @@ svg{
 
 <body>
 
-<div class="widget">
+<div class="ring">
 
-    <div class="title">
-        FIN DEL DÍA
-    </div>
+<svg viewBox="0 0 140 140">
 
-    <div class="ring">
+<circle
+class="track"
+cx="70"
+cy="70"
+r="58"/>
 
-        <svg viewBox="0 0 230 230">
+<circle
+id="progress"
+class="progress"
+cx="70"
+cy="70"
+r="58"/>
 
-            <circle
-                class="track"
-                cx="115"
-                cy="115"
-                r="95"/>
+</svg>
 
-            <circle
-                id="progress"
-                class="progress"
-                cx="115"
-                cy="115"
-                r="95"/>
-
-        </svg>
-
-        <div id="time" class="time">
-            00:00:00
-        </div>
-
-    </div>
+<div id="time" class="time">
+00:00:00
+</div>
 
 </div>
 
@@ -144,7 +116,7 @@ svg{
 const END_HOUR = 21;
 const END_MINUTE = 30;
 
-const radius = 95;
+const radius = 58;
 const circumference = 2 * Math.PI * radius;
 
 const progress = document.getElementById("progress");
@@ -152,8 +124,8 @@ const progress = document.getElementById("progress");
 progress.style.strokeDasharray = circumference;
 progress.style.strokeDashoffset = 0;
 
-function pad(value){
-    return String(value).padStart(2,"0");
+function pad(v){
+    return String(v).padStart(2,"0");
 }
 
 function update(){
@@ -161,20 +133,21 @@ function update(){
     const now = new Date();
 
     let target = new Date(now);
+
     target.setHours(END_HOUR, END_MINUTE, 0, 0);
 
     if(now >= target){
-        target.setDate(target.getDate() + 1);
+        target.setDate(target.getDate()+1);
     }
 
     const remaining = target - now;
 
-    const hours = Math.floor(remaining / 3600000);
-    const minutes = Math.floor((remaining % 3600000) / 60000);
-    const seconds = Math.floor((remaining % 60000) / 1000);
+    const h = Math.floor(remaining / 3600000);
+    const m = Math.floor((remaining % 3600000) / 60000);
+    const s = Math.floor((remaining % 60000) / 1000);
 
     document.getElementById("time").textContent =
-        `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        `${pad(h)}:${pad(m)}:${pad(s)}`;
 
     const start = new Date(target);
     start.setHours(0,0,0,0);
@@ -186,13 +159,12 @@ function update(){
 
     percent = Math.max(0, Math.min(1, percent));
 
-    // El anillo comienza lleno y se vacía durante el día
+    // El anillo empieza lleno y se va vaciando
     progress.style.strokeDashoffset = circumference * percent;
 
 }
 
 update();
-
 setInterval(update,1000);
 
 </script>
