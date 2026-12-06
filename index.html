@@ -4,11 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Cuenta atrás</title>
+<title>Cuenta atrás 9:30 p.m.</title>
 
 <style>
 :root{
-    color-scheme: dark;
+    color-scheme: light dark;
+
+    /* Modo claro */
+    --texto: #37352f;
+    --suave: #787774;
+    --pista: rgba(55,53,47,.10);
+    --verde: #448361;
+    --amarillo: #cb912f;
+    --rojo: #d44c47;
+}
+
+@media (prefers-color-scheme: dark){
+    :root{
+        --texto: #ffffffde;
+        --suave: #9b9a97;
+        --pista: rgba(255,255,255,.12);
+        --verde: #4dab9a;
+        --amarillo: #ffc94d;
+        --rojo: #ff7369;
+    }
 }
 
 *{
@@ -24,18 +43,24 @@ html,body{
 
 body{
     display:flex;
+    flex-direction:column;
     justify-content:center;
     align-items:center;
+    gap:10px;
     background:transparent;
     overflow:hidden;
     font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 }
 
 .ring{
+    --color: var(--verde);
     position:relative;
     width:140px;
     height:140px;
 }
+
+.ring.amarillo{ --color: var(--amarillo); }
+.ring.rojo{ --color: var(--rojo); }
 
 svg{
     width:140px;
@@ -45,40 +70,37 @@ svg{
 
 .track{
     fill:none;
-    stroke:rgba(255,255,255,.12);
+    stroke:var(--pista);
     stroke-width:8;
 }
 
 .progress{
     fill:none;
-    stroke:#ffffff;
+    stroke:var(--color);
     stroke-width:8;
     stroke-linecap:round;
-
-    stroke-dasharray:0;
-    stroke-dashoffset:0;
-
-    filter:drop-shadow(0 0 4px rgba(255,255,255,.30));
-
-    transition:stroke-dashoffset .8s linear;
+    filter:drop-shadow(0 0 4px color-mix(in srgb, var(--color) 35%, transparent));
+    transition:stroke-dashoffset .8s linear, stroke .6s ease;
 }
 
 .time{
     position:absolute;
     inset:0;
-
     display:flex;
     justify-content:center;
     align-items:center;
-
-    color:white;
-
+    color:var(--texto);
     font-size:22px;
     font-weight:700;
-
     letter-spacing:.5px;
     font-variant-numeric:tabular-nums;
+    user-select:none;
+}
 
+.label{
+    color:var(--suave);
+    font-size:13px;
+    font-weight:500;
     user-select:none;
 }
 </style>
@@ -86,87 +108,69 @@ svg{
 
 <body>
 
-<div class="ring">
-
-<svg viewBox="0 0 140 140">
-
-<circle
-class="track"
-cx="70"
-cy="70"
-r="58"/>
-
-<circle
-id="progress"
-class="progress"
-cx="70"
-cy="70"
-r="58"/>
-
-</svg>
-
-<div id="time" class="time">
-00:00:00
+<div class="ring" id="ring">
+    <svg viewBox="0 0 140 140">
+        <circle class="track" cx="70" cy="70" r="58"/>
+        <circle id="progress" class="progress" cx="70" cy="70" r="58"/>
+    </svg>
+    <div id="time" class="time">00:00:00</div>
 </div>
 
-</div>
+<div class="label" id="label">para las 9:30 p.m.</div>
 
 <script>
-
+// Hora objetivo (formato 24 h)
 const END_HOUR = 21;
 const END_MINUTE = 30;
 
+// Umbrales de color (en horas que faltan)
+const AMARILLO_DESDE = 3;   // 3 h o menos → amarillo
+const ROJO_DESDE = 1;       // 1 h o menos → rojo
+
+const DAY = 24 * 3600000;
 const radius = 58;
 const circumference = 2 * Math.PI * radius;
 
+const ring = document.getElementById("ring");
 const progress = document.getElementById("progress");
+const timeEl = document.getElementById("time");
+const labelEl = document.getElementById("label");
 
 progress.style.strokeDasharray = circumference;
-progress.style.strokeDashoffset = 0;
 
-function pad(v){
-    return String(v).padStart(2,"0");
-}
+const pad = v => String(v).padStart(2, "0");
 
 function update(){
-
     const now = new Date();
-
-    let target = new Date(now);
-
+    const target = new Date(now);
     target.setHours(END_HOUR, END_MINUTE, 0, 0);
 
-    if(now >= target){
-        target.setDate(target.getDate()+1);
+    let manana = false;
+    if (now >= target){
+        target.setDate(target.getDate() + 1);
+        manana = true;
     }
 
     const remaining = target - now;
-
     const h = Math.floor(remaining / 3600000);
     const m = Math.floor((remaining % 3600000) / 60000);
     const s = Math.floor((remaining % 60000) / 1000);
 
-    document.getElementById("time").textContent =
-        `${pad(h)}:${pad(m)}:${pad(s)}`;
+    timeEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+    labelEl.textContent = manana ? "para las 9:30 p.m. de mañana" : "para las 9:30 p.m.";
 
-    const start = new Date(target);
-    start.setHours(0,0,0,0);
+    // Color según lo que falta
+    ring.classList.toggle("rojo", remaining <= ROJO_DESDE * 3600000);
+    ring.classList.toggle("amarillo",
+        remaining > ROJO_DESDE * 3600000 && remaining <= AMARILLO_DESDE * 3600000);
 
-    const total = target - start;
-    const elapsed = now - start;
-
-    let percent = elapsed / total;
-
-    percent = Math.max(0, Math.min(1, percent));
-
-    // El anillo empieza lleno y se va vaciando
+    // El anillo empieza lleno a las 9:30 p.m. y se vacía en 24 h
+    const percent = Math.max(0, Math.min(1, 1 - remaining / DAY));
     progress.style.strokeDashoffset = circumference * percent;
-
 }
 
 update();
-setInterval(update,1000);
-
+setInterval(update, 1000);
 </script>
 
 </body>
