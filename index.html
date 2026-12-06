@@ -68,7 +68,12 @@ body{
 svg{
     width:100%;
     height:100%;
-    transform:rotate(-90deg);
+    overflow:visible;
+}
+
+html{
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
 }
 
 .track{
@@ -87,26 +92,17 @@ svg{
 }
 
 .time{
-    position:absolute;
-    inset:0;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-    gap:calc(var(--s) * .02);
-    color:var(--texto);
-    font-size:calc(var(--s) * .16);
+    fill:var(--texto);
+    font-size:24px;
     font-weight:700;
-    letter-spacing:.5px;
     font-variant-numeric:tabular-nums;
     user-select:none;
 }
 
 .label{
-    color:var(--suave);
-    font-size:calc(var(--s) * .075);
+    fill:var(--suave);
+    font-size:11px;
     font-weight:500;
-    letter-spacing:0;
     user-select:none;
 }
 </style>
@@ -116,13 +112,15 @@ svg{
 
 <div class="ring" id="ring">
     <svg viewBox="0 0 140 140">
-        <circle class="track" cx="70" cy="70" r="58"/>
-        <circle id="progress" class="progress" cx="70" cy="70" r="58"/>
+        <g transform="rotate(-90 70 70)">
+            <circle class="track" cx="70" cy="70" r="58"/>
+            <circle id="progress" class="progress" cx="70" cy="70" r="58"/>
+        </g>
+        <!-- textLength fija el ancho: el texto nunca se sale del anillo -->
+        <text id="time" class="time" x="70" y="74" text-anchor="middle"
+              textLength="94" lengthAdjust="spacingAndGlyphs">00:00:00</text>
+        <text class="label" x="70" y="93" text-anchor="middle">9:30 p.m.</text>
     </svg>
-    <div class="time">
-        <span id="time">00:00:00</span>
-        <span class="label">9:30 p.m.</span>
-    </div>
 </div>
 
 <script>
