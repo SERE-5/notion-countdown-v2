@@ -45,10 +45,8 @@ html,body{
 
 body{
     display:flex;
-    flex-direction:column;
     justify-content:center;
     align-items:center;
-    gap:10px;
     background:transparent;
     overflow:hidden;
     font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -56,9 +54,11 @@ body{
 
 .ring{
     --color: var(--verde);
+    /* Se adapta al tamaño del bloque de Notion */
+    --s: min(96vw, 96vh);
     position:relative;
-    width:140px;
-    height:140px;
+    width:var(--s);
+    height:var(--s);
 }
 
 .ring.amarillo{ --color: var(--amarillo); }
@@ -66,8 +66,8 @@ body{
 .ring.rojo{ --color: var(--rojo); }
 
 svg{
-    width:140px;
-    height:140px;
+    width:100%;
+    height:100%;
     transform:rotate(-90deg);
 }
 
@@ -90,10 +90,12 @@ svg{
     position:absolute;
     inset:0;
     display:flex;
+    flex-direction:column;
     justify-content:center;
     align-items:center;
+    gap:calc(var(--s) * .02);
     color:var(--texto);
-    font-size:22px;
+    font-size:calc(var(--s) * .16);
     font-weight:700;
     letter-spacing:.5px;
     font-variant-numeric:tabular-nums;
@@ -102,8 +104,9 @@ svg{
 
 .label{
     color:var(--suave);
-    font-size:13px;
+    font-size:calc(var(--s) * .075);
     font-weight:500;
+    letter-spacing:0;
     user-select:none;
 }
 </style>
@@ -116,10 +119,11 @@ svg{
         <circle class="track" cx="70" cy="70" r="58"/>
         <circle id="progress" class="progress" cx="70" cy="70" r="58"/>
     </svg>
-    <div id="time" class="time">00:00:00</div>
+    <div class="time">
+        <span id="time">00:00:00</span>
+        <span class="label">9:30 p.m.</span>
+    </div>
 </div>
-
-<div class="label">9:30 p.m.</div>
 
 <script>
 // Hora objetivo (formato 24 h)
