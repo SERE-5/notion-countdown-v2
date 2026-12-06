@@ -16,6 +16,7 @@
     --pista: rgba(55,53,47,.10);
     --verde: #448361;
     --amarillo: #cb912f;
+    --naranja: #d9730d;
     --rojo: #d44c47;
 }
 
@@ -26,6 +27,7 @@
         --pista: rgba(255,255,255,.12);
         --verde: #4dab9a;
         --amarillo: #ffc94d;
+        --naranja: #ffa344;
         --rojo: #ff7369;
     }
 }
@@ -60,6 +62,7 @@ body{
 }
 
 .ring.amarillo{ --color: var(--amarillo); }
+.ring.naranja{ --color: var(--naranja); }
 .ring.rojo{ --color: var(--rojo); }
 
 svg{
@@ -124,7 +127,8 @@ const END_HOUR = 21;
 const END_MINUTE = 30;
 
 // Umbrales de color (en horas que faltan)
-const AMARILLO_DESDE = 3;   // 3 h o menos → amarillo
+const AMARILLO_DESDE = 5;   // 5 h o menos → amarillo
+const NARANJA_DESDE = 3;    // 3 h o menos → naranja
 const ROJO_DESDE = 1;       // 1 h o menos → rojo
 
 const DAY = 24 * 3600000;
@@ -156,9 +160,13 @@ function update(){
     timeEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
 
     // Color según lo que falta
-    ring.classList.toggle("rojo", remaining <= ROJO_DESDE * 3600000);
-    ring.classList.toggle("amarillo",
-        remaining > ROJO_DESDE * 3600000 && remaining <= AMARILLO_DESDE * 3600000);
+    const horas = remaining / 3600000;
+    const color = horas <= ROJO_DESDE ? "rojo"
+                : horas <= NARANJA_DESDE ? "naranja"
+                : horas <= AMARILLO_DESDE ? "amarillo"
+                : "verde";
+    ring.classList.remove("rojo", "naranja", "amarillo");
+    if (color !== "verde") ring.classList.add(color);
 
     // El anillo empieza lleno a las 9:30 p.m. y se vacía en 24 h
     const percent = Math.max(0, Math.min(1, 1 - remaining / DAY));
